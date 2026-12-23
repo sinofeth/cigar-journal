@@ -96,7 +96,16 @@
     <div class="grid2">
       <label>Brand*<input id="brand" required /></label>
       <label>Model<input id="model" /></label>
-      <label>Taste<input id="taste" placeholder="e.g., 8.5 or 1-10" /></label>
+      <label>Taste (1–5)
+        <select id="taste">
+          <option value="">—</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </label>
       <label>Cost ($)<input id="cost" placeholder="e.g., 7.50" /></label>
       <label>Date Smoked<input id="dateSmoked" type="date" /></label>
       <label>Appearance<input id="appearance" placeholder="e.g., Oily Maduro, seamless cap" /></label>
@@ -256,7 +265,7 @@
     }
 
     function getTaste(e) {
-      return e.taste || e.smokeRating || e.rating || "";
+      return normalizeRating1to5(e.taste || e.smokeRating || e.rating || "");
     }
 
     function render() {
@@ -270,10 +279,10 @@
       });
 
       const rated = entries
-        .map((e) => parseFloat(getTaste(e)))
-        .filter((n) => !Number.isNaN(n) && n > 0);
+        .map((e) => parseInt(getTaste(e), 10))
+        .filter((n) => !Number.isNaN(n) && n >= 1 && n <= 5);
       const avg = rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) : "—";
-      document.getElementById("stats").textContent = `${entries.length} logged · Avg taste: ${avg}`;
+      document.getElementById("stats").textContent = `${entries.length} logged · Avg taste: ${avg}${rated.length ? "/5" : ""}`;
 
       const list = document.getElementById("list");
       list.innerHTML = filtered.map((e) => {
@@ -292,7 +301,7 @@
           <div>
             <div>
               <strong>${esc(e.brand)}</strong>${model ? ` — ${esc(model)}` : ""}
-              ${taste ? `<span class="rating"> ★ ${esc(taste)}</span>` : ""}
+              ${taste ? `<span class="rating"> ★ ${esc(taste)}/5</span>` : ""}
             </div>
             <div class="meta">
               ${[appearance, cost, dateSmoked].filter(Boolean).map(esc).join(" · ")}
@@ -362,7 +371,7 @@
         id: existingId || crypto.randomUUID(),
         brand: document.getElementById("brand").value.trim(),
         model: document.getElementById("model").value.trim(),
-        taste: document.getElementById("taste").value.trim(),
+        taste: normalizeRating1to5(document.getElementById("taste").value),
         cost: document.getElementById("cost").value.trim(),
         dateSmoked: document.getElementById("dateSmoked").value.trim(),
         appearance: document.getElementById("appearance").value.trim(),
@@ -468,7 +477,7 @@
           id: get("id") || crypto.randomUUID(),
           brand,
           model: get("model", "line"),
-          taste: get("taste", "smoke rating", "rating"),
+          taste: normalizeRating1to5(get("taste", "smoke rating", "rating")),
           cost: get("cost", "price"),
           dateSmoked: get("date smoked", "date"),
           appearance: get("appearance", "color", "wrapper"),
