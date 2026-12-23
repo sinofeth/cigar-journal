@@ -44,6 +44,7 @@
     button { cursor: pointer; font-weight: 600; }
     button.primary { background: var(--accent); color: #141210; border: none; }
     button.danger { background: var(--danger); border: none; }
+    button:disabled { opacity: 0.6; cursor: wait; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .card {
@@ -166,13 +167,14 @@
         <button type="button" onclick="document.getElementById('importCsvFile').click()">Import CSV</button>
         <input id="importCsvFile" type="file" accept=".csv,text/csv" class="hidden" />
       </label>
-      <button id="syncSheetBtn" type="button">Sync Google Sheet URL</button>
+      <button id="syncSheetBtn" type="button">Sync from Google Sheet</button>
     </div>
   </div>
 
   <script>
     const DB_NAME = "cigar_journal_db";
     const STORE = "cigars";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1wysrho6fgupsfrCACgi9yHfma33L0XVKGe8i6RDrzJQ/export?format=csv";
     let entries = [];
 
     function openDb() {
@@ -496,15 +498,19 @@
     };
 
     document.getElementById("syncSheetBtn").onclick = async () => {
-      const url = prompt("Paste your published Google Sheets CSV URL:");
-      if (!url) return;
+      const btn = document.getElementById("syncSheetBtn");
+      btn.disabled = true;
+      btn.textContent = "Syncing...";
       try {
-        const res = await fetch(url);
+        const res = await fetch(SHEET_CSV_URL);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const count = await importCsvText(await res.text());
         alert(`Synced ${count} cigar${count === 1 ? "" : "s"} from Google Sheets.`);
       } catch (err) {
-        alert("Could not fetch sheet. Make sure it is published as CSV.");
+        alert("Could not fetch sheet. Make sure sharing is set to 'Anyone with the link can view' or publish the sheet as CSV.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sync from Google Sheet";
       }
     };
 
