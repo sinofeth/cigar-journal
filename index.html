@@ -23,7 +23,7 @@
       background: var(--bg);
       color: var(--text);
       padding: 16px;
-      max-width: 820px;
+      max-width: 860px;
       margin-inline: auto;
     }
     h1 { margin: 0 0 4px; font-size: 1.5rem; }
@@ -38,11 +38,14 @@
       padding: 10px 12px;
     }
     input, select, textarea { width: 100%; }
-    textarea { min-height: 76px; resize: vertical; }
+    textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
     button { cursor: pointer; font-weight: 600; }
     button.primary { background: var(--accent); color: #141210; border: none; }
     button.danger { background: var(--danger); border: none; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -55,8 +58,24 @@
       width: 84px; height: 84px; object-fit: cover; border-radius: 8px;
       background: #141210; border: 1px solid var(--border);
     }
-    .meta { color: var(--muted); font-size: 0.85rem; margin: 4px 0; }
+    .meta { color: var(--muted); font-size: 0.85rem; margin: 4px 0; line-height: 1.4; }
     .rating { color: var(--accent); font-weight: 700; }
+    .tag {
+      display: inline-block;
+      background: #2b241f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-right: 4px;
+      margin-top: 2px;
+    }
+    .notes-para {
+      margin-top: 8px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
     .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .actions button { padding: 6px 10px; font-size: 0.85rem; }
     .hidden { display: none; }
@@ -67,13 +86,7 @@
   <div class="sub" id="stats">0 logged</div>
 
   <div class="row">
-    <input id="search" type="search" placeholder="Search brand, line, wrapper, notes..." style="flex:1; min-width: 200px;" />
-    <select id="filterStatus" style="width:auto;">
-      <option value="all">All</option>
-      <option value="smoked">Smoked</option>
-      <option value="humidor">In Humidor</option>
-      <option value="wishlist">Wishlist</option>
-    </select>
+    <input id="search" type="search" placeholder="Search brand, model, appearance, hangover, notes..." style="flex:1; min-width: 200px;" />
     <button id="toggleFormBtn" class="primary">+ Log Cigar</button>
   </div>
 
@@ -81,22 +94,53 @@
     <input type="hidden" id="editId" />
     <div class="grid2">
       <label>Brand*<input id="brand" required /></label>
-      <label>Line / Series<input id="line" /></label>
-      <label>Vitola / Size<input id="vitola" placeholder="e.g., Toro, Robusto" /></label>
-      <label>Wrapper<input id="wrapper" placeholder="e.g., Maduro, Habano" /></label>
-      <label>Status
-        <select id="status">
-          <option value="smoked">Smoked</option>
-          <option value="humidor">In Humidor</option>
-          <option value="wishlist">Wishlist</option>
+      <label>Model<input id="model" /></label>
+      <label>Taste<input id="taste" placeholder="e.g., 8.5 or 1-10" /></label>
+      <label>Cost ($)<input id="cost" placeholder="e.g., 7.50" /></label>
+      <label>Date Smoked<input id="dateSmoked" type="date" /></label>
+      <label>Appearance<input id="appearance" placeholder="e.g., Oily Maduro, seamless cap" /></label>
+      <label>Bystander Rating<input id="bystanderRating" placeholder="e.g., 7 or Mild" /></label>
+      <label>Hangover<input id="hangover" placeholder="e.g., None, Slight" /></label>
+    </div>
+
+    <div class="grid3">
+      <label>Burn (1–5)
+        <select id="burn">
+          <option value="">—</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
         </select>
       </label>
-      <label>Rating (1–10)<input id="rating" type="number" min="1" max="10" step="0.5" placeholder="8.5" /></label>
-      <label>Price ($)<input id="price" type="number" min="0" step="0.01" /></label>
-      <label>Date<input id="date" type="date" /></label>
+      <label>Aroma (1–5)
+        <select id="aroma">
+          <option value="">—</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </label>
+      <label>Draw (1–5)
+        <select id="draw">
+          <option value="">—</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </label>
     </div>
-    <label style="display:block; margin-top:10px;">Tasting & Burn Notes
-      <textarea id="notes" placeholder="Draw, ash, flavors, pairing..."></textarea>
+
+    <label style="display:block; margin-top:10px;">Link
+      <input id="link" type="url" placeholder="https://..." />
+    </label>
+    <label style="display:block; margin-top:10px;">Notes
+      <textarea id="notes" rows="6" placeholder="Write a short paragraph on draw resistance, ash retention, flavor transitions, pairing..."></textarea>
     </label>
     <label style="display:block; margin-top:10px;">Band / Cigar Photo
       <input id="photo" type="file" accept="image/*" capture="environment" />
@@ -110,7 +154,7 @@
   <div id="list"></div>
 
   <div class="card">
-    <strong>Backup & Restore</strong>
+    <strong>Backup, Import & Sync</strong>
     <div class="actions">
       <button id="exportJsonBtn" type="button">Export JSON</button>
       <button id="exportCsvBtn" type="button">Export CSV</button>
@@ -118,6 +162,11 @@
         <button type="button" onclick="document.getElementById('importFile').click()">Import JSON</button>
         <input id="importFile" type="file" accept="application/json" class="hidden" />
       </label>
+      <label class="actions" style="margin:0;">
+        <button type="button" onclick="document.getElementById('importCsvFile').click()">Import CSV</button>
+        <input id="importCsvFile" type="file" accept=".csv,text/csv" class="hidden" />
+      </label>
+      <button id="syncSheetBtn" type="button">Sync Google Sheet URL</button>
     </div>
   </div>
 
@@ -145,7 +194,8 @@
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE, "readonly");
         const req = tx.objectStore(STORE).getAll();
-        req.onsuccess = () => resolve(req.result.sort((a, b) => (b.date || "").localeCompare(a.date || "")));
+        req.onsuccess = () =>
+          resolve(req.result.sort((a, b) => (b.dateSmoked || b.date || "").localeCompare(a.dateSmoked || a.date || "")));
         req.onerror = () => reject(req.error);
       });
     }
@@ -191,41 +241,84 @@
       return String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
+    function formatCost(val) {
+      if (!val) return "";
+      const cleaned = String(val).replace(/[$,\s]/g, "");
+      const num = Number(cleaned);
+      return Number.isNaN(num) ? esc(val) : `$${num.toFixed(2)}`;
+    }
+
+    function normalizeRating1to5(val) {
+      const n = parseInt(String(val || "").trim(), 10);
+      return (n >= 1 && n <= 5) ? String(n) : "";
+    }
+
+    function getTaste(e) {
+      return e.taste || e.smokeRating || e.rating || "";
+    }
+
     function render() {
       const q = document.getElementById("search").value.trim().toLowerCase();
-      const statusFilter = document.getElementById("filterStatus").value;
       const filtered = entries.filter((e) => {
-        if (statusFilter !== "all" && e.status !== statusFilter) return false;
         if (!q) return true;
-        return [e.brand, e.line, e.vitola, e.wrapper, e.notes].join(" ").toLowerCase().includes(q);
+        return [
+          e.brand, e.model, e.appearance, e.color, getTaste(e),
+          e.burn, e.aroma, e.draw, e.bystanderRating, e.hangover, e.notes
+        ].join(" ").toLowerCase().includes(q);
       });
 
-      const rated = entries.map((e) => Number(e.rating)).filter((n) => !Number.isNaN(n) && n > 0);
+      const rated = entries
+        .map((e) => parseFloat(getTaste(e)))
+        .filter((n) => !Number.isNaN(n) && n > 0);
       const avg = rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) : "—";
-      document.getElementById("stats").textContent = `${entries.length} logged · Avg rating: ${avg}`;
+      document.getElementById("stats").textContent = `${entries.length} logged · Avg taste: ${avg}`;
 
       const list = document.getElementById("list");
-      list.innerHTML = filtered.map((e) => `
+      list.innerHTML = filtered.map((e) => {
+        const model = e.model || e.line || "";
+        const taste = getTaste(e);
+        const appearance = e.appearance || e.color || "";
+        const dateSmoked = e.dateSmoked || e.date || "";
+        const cost = formatCost(e.cost || e.price);
+        const burn = normalizeRating1to5(e.burn);
+        const aroma = normalizeRating1to5(e.aroma);
+        const draw = normalizeRating1to5(e.draw);
+        const safeLink = e.link && /^https?:\/\//i.test(e.link) ? e.link : "";
+        return `
         <div class="card entry">
           ${e.photo ? `<img class="thumb" src="${e.photo}" alt="Cigar photo" />` : `<div class="thumb"></div>`}
           <div>
-            <div><strong>${esc(e.brand)}</strong> ${e.line ? `— ${esc(e.line)}` : ""} ${e.rating ? `<span class="rating">★ ${esc(e.rating)}/10</span>` : ""}</div>
-            <div class="meta">${[e.vitola, e.wrapper, e.status, e.price ? `$${Number(e.price).toFixed(2)}` : "", e.date].filter(Boolean).map(esc).join(" · ")}</div>
-            <div>${esc(e.notes)}</div>
+            <div>
+              <strong>${esc(e.brand)}</strong>${model ? ` — ${esc(model)}` : ""}
+              ${taste ? `<span class="rating"> ★ ${esc(taste)}</span>` : ""}
+            </div>
+            <div class="meta">
+              ${[appearance, cost, dateSmoked].filter(Boolean).map(esc).join(" · ")}
+            </div>
+            <div>
+              ${burn ? `<span class="tag">Burn: ${esc(burn)}/5</span>` : ""}
+              ${aroma ? `<span class="tag">Aroma: ${esc(aroma)}/5</span>` : ""}
+              ${draw ? `<span class="tag">Draw: ${esc(draw)}/5</span>` : ""}
+              ${e.bystanderRating ? `<span class="tag">Bystander: ${esc(e.bystanderRating)}</span>` : ""}
+              ${e.hangover ? `<span class="tag">Hangover: ${esc(e.hangover)}</span>` : ""}
+              ${safeLink ? `<span class="tag"><a href="${esc(safeLink)}" target="_blank" rel="noopener">Link ↗</a></span>` : ""}
+            </div>
+            ${e.notes ? `<div class="notes-para">${esc(e.notes)}</div>` : ""}
             <div class="actions">
               <button type="button" onclick="editItem('${e.id}')">Edit</button>
               <button type="button" class="danger" onclick="removeItem('${e.id}')">Delete</button>
             </div>
           </div>
         </div>
-      `).join("") || `<div class="card">No matching cigars.</div>`;
+      `;
+      }).join("") || `<div class="card">No matching cigars.</div>`;
     }
 
     const form = document.getElementById("entryForm");
     document.getElementById("toggleFormBtn").onclick = () => {
       form.reset();
       document.getElementById("editId").value = "";
-      document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("dateSmoked").value = new Date().toISOString().slice(0, 10);
       form.classList.remove("hidden");
     };
     document.getElementById("cancelBtn").onclick = () => form.classList.add("hidden");
@@ -235,13 +328,17 @@
       if (!e) return;
       document.getElementById("editId").value = e.id;
       document.getElementById("brand").value = e.brand || "";
-      document.getElementById("line").value = e.line || "";
-      document.getElementById("vitola").value = e.vitola || "";
-      document.getElementById("wrapper").value = e.wrapper || "";
-      document.getElementById("status").value = e.status || "smoked";
-      document.getElementById("rating").value = e.rating || "";
-      document.getElementById("price").value = e.price || "";
-      document.getElementById("date").value = e.date || "";
+      document.getElementById("model").value = e.model || e.line || "";
+      document.getElementById("taste").value = getTaste(e);
+      document.getElementById("cost").value = e.cost || e.price || "";
+      document.getElementById("dateSmoked").value = e.dateSmoked || e.date || "";
+      document.getElementById("appearance").value = e.appearance || e.color || "";
+      document.getElementById("burn").value = normalizeRating1to5(e.burn);
+      document.getElementById("aroma").value = normalizeRating1to5(e.aroma);
+      document.getElementById("draw").value = normalizeRating1to5(e.draw);
+      document.getElementById("bystanderRating").value = e.bystanderRating || "";
+      document.getElementById("hangover").value = e.hangover || "";
+      document.getElementById("link").value = e.link || "";
       document.getElementById("notes").value = e.notes || "";
       form.classList.remove("hidden");
     };
@@ -262,13 +359,17 @@
       const record = {
         id: existingId || crypto.randomUUID(),
         brand: document.getElementById("brand").value.trim(),
-        line: document.getElementById("line").value.trim(),
-        vitola: document.getElementById("vitola").value.trim(),
-        wrapper: document.getElementById("wrapper").value.trim(),
-        status: document.getElementById("status").value,
-        rating: document.getElementById("rating").value,
-        price: document.getElementById("price").value,
-        date: document.getElementById("date").value,
+        model: document.getElementById("model").value.trim(),
+        taste: document.getElementById("taste").value.trim(),
+        cost: document.getElementById("cost").value.trim(),
+        dateSmoked: document.getElementById("dateSmoked").value.trim(),
+        appearance: document.getElementById("appearance").value.trim(),
+        burn: normalizeRating1to5(document.getElementById("burn").value),
+        aroma: normalizeRating1to5(document.getElementById("aroma").value),
+        draw: normalizeRating1to5(document.getElementById("draw").value),
+        bystanderRating: document.getElementById("bystanderRating").value.trim(),
+        hangover: document.getElementById("hangover").value.trim(),
+        link: document.getElementById("link").value.trim(),
         notes: document.getElementById("notes").value.trim(),
         photo
       };
@@ -279,7 +380,6 @@
     };
 
     document.getElementById("search").oninput = render;
-    document.getElementById("filterStatus").onchange = render;
 
     function download(filename, content, type) {
       const a = document.createElement("a");
@@ -292,11 +392,120 @@
       download("cigar-journal.json", JSON.stringify(entries, null, 2), "application/json");
 
     document.getElementById("exportCsvBtn").onclick = () => {
-      const cols = ["id","brand","line","vitola","wrapper","status","rating","price","date","notes"];
-      const lines = [cols.join(",")].concat(entries.map((e) =>
-        cols.map((c) => `"${String(e[c] ?? "").replace(/"/g, '""')}"`).join(",")
-      ));
-      download("cigar-journal.csv", lines.join("\n"), "text/csv");
+      const cols = [
+        ["Brand", "brand"],
+        ["Model", "model"],
+        ["Taste", "taste"],
+        ["Cost", "cost"],
+        ["Date Smoked", "dateSmoked"],
+        ["Appearance", "appearance"],
+        ["Burn", "burn"],
+        ["Aroma", "aroma"],
+        ["Draw", "draw"],
+        ["Bystander Rating", "bystanderRating"],
+        ["Hangover", "hangover"],
+        ["Link", "link"],
+        ["Notes", "notes"],
+        ["id", "id"]
+      ];
+      const header = cols.map(([label]) => `"${label}"`).join(",");
+      const rows = entries.map((e) =>
+        cols.map(([, key]) => {
+          const val = key === "taste" ? getTaste(e) : (e[key] ?? "");
+          return `"${String(val).replace(/"/g, '""')}"`;
+        }).join(",")
+      );
+      download("cigar-journal.csv", [header, ...rows].join("\n"), "text/csv");
+    };
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (c === '"' && next === '"') { cell += '"'; i++; }
+          else if (c === '"') { inQuotes = false; }
+          else { cell += c; }
+        } else {
+          if (c === '"') { inQuotes = true; }
+          else if (c === ",") { row.push(cell); cell = ""; }
+          else if (c === "\n" || (c === "\r" && next === "\n")) {
+            if (c === "\r") i++;
+            row.push(cell); rows.push(row);
+            row = []; cell = "";
+          } else { cell += c; }
+        }
+      }
+      if (cell.length || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    async function importCsvText(csvText) {
+      const rows = parseCsv(csvText.trim());
+      if (rows.length < 2) return 0;
+
+      const headers = rows[0].map((h) => h.trim().toLowerCase());
+      const idx = (name) => headers.indexOf(name);
+
+      let count = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const get = (...names) => {
+          for (const n of names) {
+            const col = idx(n);
+            if (col >= 0 && r[col] != null && r[col].trim() !== "") return r[col].trim();
+          }
+          return "";
+        };
+
+        const brand = get("brand");
+        if (!brand) continue;
+
+        const record = {
+          id: get("id") || crypto.randomUUID(),
+          brand,
+          model: get("model", "line"),
+          taste: get("taste", "smoke rating", "rating"),
+          cost: get("cost", "price"),
+          dateSmoked: get("date smoked", "date"),
+          appearance: get("appearance", "color", "wrapper"),
+          burn: normalizeRating1to5(get("burn")),
+          aroma: normalizeRating1to5(get("aroma")),
+          draw: normalizeRating1to5(get("draw")),
+          bystanderRating: get("bystander rating"),
+          hangover: get("hangover"),
+          link: get("link", "url"),
+          notes: get("notes"),
+          photo: ""
+        };
+        await putEntry(record);
+        count++;
+      }
+      entries = await loadAll();
+      render();
+      return count;
+    }
+
+    document.getElementById("importCsvFile").onchange = async (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const count = await importCsvText(await file.text());
+      alert(`Imported ${count} cigar${count === 1 ? "" : "s"} from CSV.`);
+      ev.target.value = "";
+    };
+
+    document.getElementById("syncSheetBtn").onclick = async () => {
+      const url = prompt("Paste your published Google Sheets CSV URL:");
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const count = await importCsvText(await res.text());
+        alert(`Synced ${count} cigar${count === 1 ? "" : "s"} from Google Sheets.`);
+      } catch (err) {
+        alert("Could not fetch sheet. Make sure it is published as CSV.");
+      }
     };
 
     document.getElementById("importFile").onchange = async (ev) => {
