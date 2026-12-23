@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#141210" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Cigar Journal</title>
+  <style>
+    :root {
+      --bg: #141210;
+      --panel: #1f1b18;
+      --border: #38302a;
+      --text: #f3ede6;
+      --muted: #b5a99d;
+      --accent: #c68b45;
+      --danger: #b84a39;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      max-width: 820px;
+      margin-inline: auto;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 12px;
+    }
+    input, select, textarea { width: 100%; }
+    textarea { min-height: 76px; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #141210; border: none; }
+    button.danger { background: var(--danger); border: none; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .entry { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: start; }
+    .thumb {
+      width: 84px; height: 84px; object-fit: cover; border-radius: 8px;
+      background: #141210; border: 1px solid var(--border);
+    }
+    .meta { color: var(--muted); font-size: 0.85rem; margin: 4px 0; }
+    .rating { color: var(--accent); font-weight: 700; }
+    .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .actions button { padding: 6px 10px; font-size: 0.85rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Cigar Journal</h1>
+  <div class="sub" id="stats">0 logged</div>
+
+  <div class="row">
+    <input id="search" type="search" placeholder="Search brand, line, wrapper, notes..." style="flex:1; min-width: 200px;" />
+    <select id="filterStatus" style="width:auto;">
+      <option value="all">All</option>
+      <option value="smoked">Smoked</option>
+      <option value="humidor">In Humidor</option>
+      <option value="wishlist">Wishlist</option>
+    </select>
+    <button id="toggleFormBtn" class="primary">+ Log Cigar</button>
+  </div>
+
+  <form id="entryForm" class="card hidden">
+    <input type="hidden" id="editId" />
+    <div class="grid2">
+      <label>Brand*<input id="brand" required /></label>
+      <label>Line / Series<input id="line" /></label>
+      <label>Vitola / Size<input id="vitola" placeholder="e.g., Toro, Robusto" /></label>
+      <label>Wrapper<input id="wrapper" placeholder="e.g., Maduro, Habano" /></label>
+      <label>Status
+        <select id="status">
+          <option value="smoked">Smoked</option>
+          <option value="humidor">In Humidor</option>
+          <option value="wishlist">Wishlist</option>
+        </select>
+      </label>
+      <label>Rating (1–10)<input id="rating" type="number" min="1" max="10" step="0.5" placeholder="8.5" /></label>
+      <label>Price ($)<input id="price" type="number" min="0" step="0.01" /></label>
+      <label>Date<input id="date" type="date" /></label>
+    </div>
+    <label style="display:block; margin-top:10px;">Tasting & Burn Notes
+      <textarea id="notes" placeholder="Draw, ash, flavors, pairing..."></textarea>
+    </label>
+    <label style="display:block; margin-top:10px;">Band / Cigar Photo
+      <input id="photo" type="file" accept="image/*" capture="environment" />
+    </label>
+    <div class="actions" style="margin-top:12px;">
+      <button type="submit" class="primary">Save</button>
+      <button type="button" id="cancelBtn">Cancel</button>
+    </div>
+  </form>
+
+  <div id="list"></div>
+
+  <div class="card">
+    <strong>Backup & Restore</strong>
+    <div class="actions">
+      <button id="exportJsonBtn" type="button">Export JSON</button>
+      <button id="exportCsvBtn" type="button">Export CSV</button>
+      <label class="actions" style="margin:0;">
+        <button type="button" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        <input id="importFile" type="file" accept="application/json" class="hidden" />
+      </label>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = "cigar_journal_db";
+    const STORE = "cigars";
+    let entries = [];
+
+    function openDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE)) {
+            db.createObjectStore(STORE, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadAll() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readonly");
+        const req = tx.objectStore(STORE).getAll();
+        req.onsuccess = () => resolve(req.result.sort((a, b) => (b.date || "").localeCompare(a.date || "")));
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putEntry(entry) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).put(entry);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function deleteEntry(id) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function compressImage(file, maxPx = 900, quality = 0.78) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.src = url;
+      });
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("filterStatus").value;
+      const filtered = entries.filter((e) => {
+        if (statusFilter !== "all" && e.status !== statusFilter) return false;
+        if (!q) return true;
+        return [e.brand, e.line, e.vitola, e.wrapper, e.notes].join(" ").toLowerCase().includes(q);
+      });
+
+      const rated = entries.map((e) => Number(e.rating)).filter((n) => !Number.isNaN(n) && n > 0);
+      const avg = rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) : "—";
+      document.getElementById("stats").textContent = `${entries.length} logged · Avg rating: ${avg}`;
+
+      const list = document.getElementById("list");
+      list.innerHTML = filtered.map((e) => `
+        <div class="card entry">
+          ${e.photo ? `<img class="thumb" src="${e.photo}" alt="Cigar photo" />` : `<div class="thumb"></div>`}
+          <div>
+            <div><strong>${esc(e.brand)}</strong> ${e.line ? `— ${esc(e.line)}` : ""} ${e.rating ? `<span class="rating">★ ${esc(e.rating)}/10</span>` : ""}</div>
+            <div class="meta">${[e.vitola, e.wrapper, e.status, e.price ? `$${Number(e.price).toFixed(2)}` : "", e.date].filter(Boolean).map(esc).join(" · ")}</div>
+            <div>${esc(e.notes)}</div>
+            <div class="actions">
+              <button type="button" onclick="editItem('${e.id}')">Edit</button>
+              <button type="button" class="danger" onclick="removeItem('${e.id}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<div class="card">No matching cigars.</div>`;
+    }
+
+    const form = document.getElementById("entryForm");
+    document.getElementById("toggleFormBtn").onclick = () => {
+      form.reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+      form.classList.remove("hidden");
+    };
+    document.getElementById("cancelBtn").onclick = () => form.classList.add("hidden");
+
+    window.editItem = (id) => {
+      const e = entries.find((x) => x.id === id);
+      if (!e) return;
+      document.getElementById("editId").value = e.id;
+      document.getElementById("brand").value = e.brand || "";
+      document.getElementById("line").value = e.line || "";
+      document.getElementById("vitola").value = e.vitola || "";
+      document.getElementById("wrapper").value = e.wrapper || "";
+      document.getElementById("status").value = e.status || "smoked";
+      document.getElementById("rating").value = e.rating || "";
+      document.getElementById("price").value = e.price || "";
+      document.getElementById("date").value = e.date || "";
+      document.getElementById("notes").value = e.notes || "";
+      form.classList.remove("hidden");
+    };
+
+    window.removeItem = async (id) => {
+      await deleteEntry(id);
+      entries = await loadAll();
+      render();
+    };
+
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const existingId = document.getElementById("editId").value;
+      const existing = entries.find((x) => x.id === existingId);
+      const photoFile = document.getElementById("photo").files[0];
+      const photo = photoFile ? await compressImage(photoFile) : (existing ? existing.photo : "");
+
+      const record = {
+        id: existingId || crypto.randomUUID(),
+        brand: document.getElementById("brand").value.trim(),
+        line: document.getElementById("line").value.trim(),
+        vitola: document.getElementById("vitola").value.trim(),
+        wrapper: document.getElementById("wrapper").value.trim(),
+        status: document.getElementById("status").value,
+        rating: document.getElementById("rating").value,
+        price: document.getElementById("price").value,
+        date: document.getElementById("date").value,
+        notes: document.getElementById("notes").value.trim(),
+        photo
+      };
+      await putEntry(record);
+      entries = await loadAll();
+      form.classList.add("hidden");
+      render();
+    };
+
+    document.getElementById("search").oninput = render;
+    document.getElementById("filterStatus").onchange = render;
+
+    function download(filename, content, type) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = filename;
+      a.click();
+    }
+
+    document.getElementById("exportJsonBtn").onclick = () =>
+      download("cigar-journal.json", JSON.stringify(entries, null, 2), "application/json");
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const cols = ["id","brand","line","vitola","wrapper","status","rating","price","date","notes"];
+      const lines = [cols.join(",")].concat(entries.map((e) =>
+        cols.map((c) => `"${String(e[c] ?? "").replace(/"/g, '""')}"`).join(",")
+      ));
+      download("cigar-journal.csv", lines.join("\n"), "text/csv");
+    };
+
+    document.getElementById("importFile").onchange = async (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data)) return;
+      for (const item of data) {
+        if (item && item.brand) {
+          item.id = item.id || crypto.randomUUID();
+          await putEntry(item);
+        }
+      }
+      entries = await loadAll();
+      render();
+    };
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    (async () => {
+      entries = await loadAll();
+      render();
+    })();
+  </script>
+</body>
+</html>
