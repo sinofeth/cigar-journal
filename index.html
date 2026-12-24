@@ -224,6 +224,7 @@
       <p id="digestText" class="para" style="color: var(--muted);"></p>
       <div id="digestMeta" class="digest-meta"></div>
       <div class="actions">
+        <button id="fetchDigestBtn" type="button" class="primary">Fetch Internet Digest</button>
         <a id="webSearchLink" class="btn-link" href="#" target="_blank" rel="noopener">Search Web Reviews ↗</a>
         <button id="editDigestBtn" type="button">Edit Digest</button>
       </div>
@@ -294,7 +295,8 @@
   <script>
     const DB_NAME = "cigar_journal_db";
     const STORE = "cigars";
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1wysrho6fgupsfrCACgi9yHfma33L0XVKGe8i6RDrzJQ/export?format=csv";
+    // Replace with your deployed Google Apps Script Web App URL:
+    const API_URL = "https://script.google.com/macros/s/AKfycbznQzMaCistkdoX7BywcP9fqwvBAdpQMfby8tVeCqEblAyiEXztC2i_StnqbvjJjCYf/exec";
 
     let entries = [];
     let currentId = null;
@@ -501,7 +503,7 @@
         digestText.style.color = "var(--text)";
         digestMeta.textContent = e.digestUpdatedAt ? `Updated ${e.digestUpdatedAt}` : "";
       } else {
-        digestText.textContent = "No web review digest saved yet. Use Search Web Reviews below to look up what smokers are saying, or tap Edit Digest to paste a 3–4 sentence summary.";
+        digestText.textContent = "No web review digest saved yet. Tap Fetch Internet Digest to pull a 3–4 sentence summary, or use Search Web Reviews to look it up manually.";
         digestText.style.color = "var(--muted)";
         digestMeta.textContent = "";
       }
@@ -577,6 +579,31 @@
       activePhotoIdx = photos.length - 1;
       renderGallery(e);
       ev.target.value = "";
+    };
+
+    document.getElementById("fetchDigestBtn").onclick = async () => {
+      const e = entries.find((x) => x.id === currentId);
+      if (!e) return;
+      const btn = document.getElementById("fetchDigestBtn");
+      btn.disabled = true;
+      btn.textContent = "Searching web...";
+      try {
+        const url = `${API_URL}?action=digest&brand=${encodeURIComponent(e.brand)}&model=${encodeURIComponent(e.model || e.line || "")}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Digest failed");
+
+        e.internetDigest = data.digest;
+        e.digestUpdatedAt = data.updatedAt || new Date().toLocaleDateString();
+        await putEntry(e);
+        entries = await loadAll();
+        renderDetail(e);
+      } catch (err) {
+        alert(`Could not fetch digest: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Fetch Internet Digest";
+      }
     };
 
     document.getElementById("editDigestBtn").onclick = () => {
@@ -786,12 +813,49 @@
       btn.disabled = true;
       btn.textContent = "Syncing...";
       try {
-        const res = await fetch(SHEET_CSV_URL);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const count = await importCsvText(await res.text());
+        const res = await fetch(`${API_URL}?action=sync`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Sync error");
+
+        let count = 0;
+        for (const row of data.rows || []) {
+          const get = (...names) => {
+            for (const n of names) {
+              if (row[n]) return row[n];
+            }
+            return "";
+          };
+          const brand = get("brand");
+          if (!brand) continue;
+
+          const id = get("id") || crypto.randomUUID();
+          const existing = entries.find((x) => x.id === id);
+          const record = {
+            ...(existing || {}),
+            id,
+            brand,
+            model: get("model", "line"),
+            taste: normalizeRating1to5(get("taste", "smoke rating", "rating")),
+            cost: get("cost", "price"),
+            dateSmoked: get("date smoked", "date"),
+            appearance: get("appearance", "color", "wrapper"),
+            burn: normalizeRating1to5(get("burn")),
+            aroma: normalizeRating1to5(get("aroma")),
+            draw: normalizeRating1to5(get("draw")),
+            bystanderRating: get("bystander rating"),
+            hangover: get("hangover"),
+            link: get("link", "url"),
+            notes: get("notes"),
+            internetDigest: get("internet digest") || (existing ? existing.internetDigest : "")
+          };
+          await putEntry(record);
+          count++;
+        }
+        entries = await loadAll();
+        renderList();
         alert(`Synced ${count} cigar${count === 1 ? "" : "s"} from Google Sheets.`);
       } catch (err) {
-        alert(`Sync failed: ${err.message}.`);
+        alert(`Sync failed: ${err.message}`);
       } finally {
         btn.disabled = false;
         btn.textContent = "Sync from Google Sheet";
