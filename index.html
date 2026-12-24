@@ -10,6 +10,7 @@
     :root {
       --bg: #141210;
       --panel: #1f1b18;
+      --panel-2: #28221e;
       --border: #38302a;
       --text: #f3ede6;
       --muted: #b5a99d;
@@ -22,13 +23,15 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      padding: 16px 16px 40px;
       max-width: 860px;
       margin-inline: auto;
     }
     h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    h2 { margin: 0 0 8px; font-size: 1.25rem; }
+    h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); letter-spacing: 0.02em; }
     .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
     input, select, textarea, button {
       font: inherit;
       border-radius: 8px;
@@ -38,12 +41,13 @@
       padding: 10px 12px;
     }
     input, select, textarea { width: 100%; }
-    textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
+    textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+    .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 10px; }
     button { cursor: pointer; font-weight: 600; }
     button.primary { background: var(--accent); color: #141210; border: none; }
-    button.danger { background: var(--danger); border: none; }
+    button.danger { background: var(--danger); border: none; color: #fff; }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
     button:disabled { opacity: 0.6; cursor: wait; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
@@ -54,10 +58,20 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .entry { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: start; }
+    .entry-card {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .entry-card:hover { border-color: var(--accent); background: var(--panel-2); }
     .thumb {
-      width: 84px; height: 84px; object-fit: cover; border-radius: 8px;
+      width: 76px; height: 76px; object-fit: cover; border-radius: 8px;
       background: #141210; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 0.72rem; text-align: center;
     }
     .meta { color: var(--muted); font-size: 0.85rem; margin: 4px 0; line-height: 1.4; }
     .rating { color: var(--accent); font-weight: 700; }
@@ -66,125 +80,225 @@
       background: #2b241f;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 2px 7px;
-      font-size: 0.78rem;
+      padding: 3px 8px;
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-right: 4px;
-      margin-top: 2px;
+      margin: 0 5px 5px 0;
     }
-    .notes-para {
-      margin-top: 8px;
-      white-space: pre-wrap;
-      line-height: 1.5;
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-    .actions button { padding: 6px 10px; font-size: 0.85rem; }
-    .hidden { display: none; }
+    .score-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .score-box .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .score-box .val { font-size: 1.15rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
+    .para { white-space: pre-wrap; line-height: 1.55; margin: 0; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .actions button, .actions a.btn-link {
+      padding: 7px 12px; font-size: 0.85rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      text-decoration: none; font-weight: 600; display: inline-flex; align-items: center;
+    }
+    .actions button.primary { background: var(--accent); color: #141210; border: none; }
+    .actions button.danger { background: var(--danger); color: #fff; border: none; }
+    .hidden { display: none !important; }
+
+    /* Photo Gallery on Detail View */
+    .hero-wrap {
+      position: relative;
+      background: #0e0c0a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .hero-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+    .gallery-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      align-items: center;
+    }
+    .gallery-item {
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .gallery-item img {
+      width: 68px; height: 68px; object-fit: cover; border-radius: 8px;
+      border: 2px solid var(--border); cursor: pointer; display: block;
+    }
+    .gallery-item img.active { border-color: var(--accent); }
+    .gallery-del {
+      position: absolute; top: -5px; right: -5px;
+      width: 20px; height: 20px; padding: 0; border-radius: 50%;
+      background: var(--danger); color: #fff; border: none; font-size: 0.75rem;
+      line-height: 20px; text-align: center;
+    }
+    .add-photo-tile {
+      width: 68px; height: 68px; flex: 0 0 auto;
+      border-radius: 8px; border: 1px dashed var(--accent);
+      background: transparent; color: var(--accent);
+      font-size: 0.75rem; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Fullscreen Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; padding: 16px;
+    }
+    .lightbox img { max-width: 100%; max-height: 92vh; border-radius: 8px; }
+    .digest-meta { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
-  <h1>Cigar Journal</h1>
-  <div class="sub" id="stats">0 logged</div>
 
-  <div class="row">
-    <input id="search" type="search" placeholder="Search brand, model, appearance, hangover, notes..." style="flex:1; min-width: 200px;" />
-    <button id="toggleFormBtn" class="primary">+ Log Cigar</button>
-  </div>
+  <!-- LIST VIEW -->
+  <section id="listView">
+    <h1>Cigar Journal</h1>
+    <div class="sub" id="stats">0 logged</div>
 
-  <form id="entryForm" class="card hidden">
-    <input type="hidden" id="editId" />
-    <div class="grid2">
-      <label>Brand*<input id="brand" required /></label>
-      <label>Model<input id="model" /></label>
-      <label>Taste (1–5)
-        <select id="taste">
-          <option value="">—</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-      </label>
-      <label>Cost ($)<input id="cost" placeholder="e.g., 7.50" /></label>
-      <label>Date Smoked<input id="dateSmoked" type="date" /></label>
-      <label>Appearance<input id="appearance" placeholder="e.g., Oily Maduro, seamless cap" /></label>
-      <label>Bystander Rating<input id="bystanderRating" placeholder="e.g., 7 or Mild" /></label>
-      <label>Hangover<input id="hangover" placeholder="e.g., None, Slight" /></label>
+    <div class="row">
+      <input id="search" type="search" placeholder="Search brand, model, appearance, notes, digest..." style="flex:1; min-width:200px;" />
+      <button id="newBtn" class="primary">+ Log Cigar</button>
     </div>
 
-    <div class="grid3">
-      <label>Burn (1–5)
-        <select id="burn">
-          <option value="">—</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-      </label>
-      <label>Aroma (1–5)
-        <select id="aroma">
-          <option value="">—</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-      </label>
-      <label>Draw (1–5)
-        <select id="draw">
-          <option value="">—</option>
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-        </select>
-      </label>
-    </div>
+    <div id="list"></div>
 
-    <label style="display:block; margin-top:10px;">Link
-      <input id="link" type="url" placeholder="https://..." />
-    </label>
-    <label style="display:block; margin-top:10px;">Notes
-      <textarea id="notes" rows="6" placeholder="Write a short paragraph on draw resistance, ash retention, flavor transitions, pairing..."></textarea>
-    </label>
-    <label style="display:block; margin-top:10px;">Band / Cigar Photo
-      <input id="photo" type="file" accept="image/*" capture="environment" />
-    </label>
-    <div class="actions" style="margin-top:12px;">
-      <button type="submit" class="primary">Save</button>
-      <button type="button" id="cancelBtn">Cancel</button>
-    </div>
-  </form>
-
-  <div id="list"></div>
-
-  <div class="card">
-    <strong>Backup, Import & Sync</strong>
-    <div class="actions">
-      <button id="exportJsonBtn" type="button">Export JSON</button>
-      <button id="exportCsvBtn" type="button">Export CSV</button>
-      <label class="actions" style="margin:0;">
+    <div class="card">
+      <strong>Backup, Import & Sync</strong>
+      <div class="actions">
+        <button id="exportJsonBtn" type="button">Export JSON (w/ Photos)</button>
+        <button id="exportCsvBtn" type="button">Export CSV (No Photos)</button>
         <button type="button" onclick="document.getElementById('importFile').click()">Import JSON</button>
         <input id="importFile" type="file" accept="application/json" class="hidden" />
-      </label>
-      <label class="actions" style="margin:0;">
         <button type="button" onclick="document.getElementById('importCsvFile').click()">Import CSV</button>
         <input id="importCsvFile" type="file" accept=".csv,text/csv" class="hidden" />
-      </label>
-      <button id="syncSheetBtn" type="button">Sync from Google Sheet</button>
+        <button id="syncSheetBtn" type="button">Sync from Google Sheet</button>
+      </div>
     </div>
+  </section>
+
+  <!-- DETAIL VIEW -->
+  <section id="detailView" class="hidden">
+    <div class="row" style="justify-content: space-between;">
+      <button id="backBtn" class="ghost">← Back to Journal</button>
+      <div class="row" style="margin:0;">
+        <button id="editCurrentBtn">Edit</button>
+        <button id="deleteCurrentBtn" class="danger">Delete</button>
+      </div>
+    </div>
+
+    <div id="detailHeader" class="card"></div>
+
+    <div class="card">
+      <h3>Photos</h3>
+      <div id="galleryContainer"></div>
+      <input id="detailPhotoInput" type="file" accept="image/*" multiple class="hidden" />
+    </div>
+
+    <div class="card">
+      <h3>Your Notes</h3>
+      <div id="detailNotes"></div>
+    </div>
+
+    <div class="card">
+      <h3>Internet Digest</h3>
+      <p id="digestText" class="para" style="color: var(--muted);"></p>
+      <div id="digestMeta" class="digest-meta"></div>
+      <div class="actions">
+        <a id="webSearchLink" class="btn-link" href="#" target="_blank" rel="noopener">Search Web Reviews ↗</a>
+        <button id="editDigestBtn" type="button">Edit Digest</button>
+      </div>
+      <div id="digestEditor" class="hidden" style="margin-top:10px;">
+        <textarea id="digestInput" rows="4" placeholder="Paste or summarize a 3–4 sentence overview of what reviewers online say about this cigar..."></textarea>
+        <div class="actions">
+          <button id="saveDigestBtn" type="button" class="primary">Save Digest</button>
+          <button id="cancelDigestBtn" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD / EDIT FORM VIEW -->
+  <section id="formView" class="hidden">
+    <div class="row" style="justify-content: space-between;">
+      <h2 id="formTitle" style="margin:0;">Log Cigar</h2>
+      <button id="cancelFormBtn" type="button" class="ghost">Cancel</button>
+    </div>
+
+    <form id="entryForm" class="card">
+      <input type="hidden" id="editId" />
+      <div class="grid2">
+        <label>Brand*<input id="brand" required /></label>
+        <label>Model<input id="model" /></label>
+        <label>Cost ($)<input id="cost" placeholder="e.g., 7.50" /></label>
+        <label>Date Smoked<input id="dateSmoked" type="date" /></label>
+        <label>Appearance<input id="appearance" placeholder="e.g., Oily Maduro, seamless cap" /></label>
+        <label>Bystander Rating<input id="bystanderRating" placeholder="e.g., 4/5 or Mild" /></label>
+        <label>Hangover<input id="hangover" placeholder="e.g., None, Slight" /></label>
+        <label>Link<input id="link" type="url" placeholder="https://..." /></label>
+      </div>
+
+      <div class="grid4">
+        <label>Taste (1–5)
+          <select id="taste"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        </label>
+        <label>Burn (1–5)
+          <select id="burn"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        </label>
+        <label>Aroma (1–5)
+          <select id="aroma"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        </label>
+        <label>Draw (1–5)
+          <select id="draw"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        </label>
+      </div>
+
+      <label style="display:block; margin-top:10px;">Notes
+        <textarea id="notes" rows="6" placeholder="Write a short paragraph on draw resistance, ash retention, flavor transitions, pairing..."></textarea>
+      </label>
+      <label style="display:block; margin-top:10px;">Add Photos (you can select multiple)
+        <input id="formPhotos" type="file" accept="image/*" multiple />
+      </label>
+
+      <div class="actions" style="margin-top:14px;">
+        <button type="submit" class="primary">Save Cigar</button>
+        <button type="button" id="cancelFormBtnBottom">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" class="lightbox hidden" onclick="this.classList.add('hidden')">
+    <img id="lightboxImg" src="" alt="Full-size cigar photo" />
   </div>
 
   <script>
     const DB_NAME = "cigar_journal_db";
     const STORE = "cigars";
-    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ6ODoX-sgP4kkUffM3yc41wM09QN4anzBOEtwjEvUv7kJXQLeM_mJXvTbrAkTgloSHM8Xkpybmh_WE/pub?output=csv";
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1wysrho6fgupsfrCACgi9yHfma33L0XVKGe8i6RDrzJQ/export?format=csv";
+
     let entries = [];
+    let currentId = null;
+    let activePhotoIdx = 0;
 
     function openDb() {
       return new Promise((resolve, reject) => {
@@ -231,7 +345,7 @@
       });
     }
 
-    function compressImage(file, maxPx = 900, quality = 0.78) {
+    function compressImage(file, maxPx = 1000, quality = 0.76) {
       return new Promise((resolve) => {
         const img = new Image();
         const url = URL.createObjectURL(file);
@@ -268,13 +382,47 @@
       return normalizeRating1to5(e.taste || e.smokeRating || e.rating || "");
     }
 
-    function render() {
+    function getPhotos(e) {
+      if (Array.isArray(e.photos) && e.photos.length) return e.photos;
+      if (e.photo) return [e.photo];
+      return [];
+    }
+
+    function showView(viewId) {
+      ["listView", "detailView", "formView"].forEach((id) => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function handleRoute() {
+      const hash = location.hash;
+      if (hash.startsWith("#cigar/")) {
+        const id = decodeURIComponent(hash.slice(7));
+        const entry = entries.find((x) => x.id === id);
+        if (entry) {
+          currentId = id;
+          activePhotoIdx = 0;
+          renderDetail(entry);
+          showView("detailView");
+          return;
+        }
+      }
+      currentId = null;
+      renderList();
+      showView("listView");
+    }
+
+    window.addEventListener("hashchange", handleRoute);
+
+    function renderList() {
       const q = document.getElementById("search").value.trim().toLowerCase();
       const filtered = entries.filter((e) => {
         if (!q) return true;
         return [
           e.brand, e.model, e.appearance, e.color, getTaste(e),
-          e.burn, e.aroma, e.draw, e.bystanderRating, e.hangover, e.notes
+          e.burn, e.aroma, e.draw, e.bystanderRating, e.hangover,
+          e.notes, e.internetDigest
         ].join(" ").toLowerCase().includes(q);
       });
 
@@ -286,89 +434,223 @@
 
       const list = document.getElementById("list");
       list.innerHTML = filtered.map((e) => {
+        const photos = getPhotos(e);
         const model = e.model || e.line || "";
         const taste = getTaste(e);
-        const appearance = e.appearance || e.color || "";
         const dateSmoked = e.dateSmoked || e.date || "";
         const cost = formatCost(e.cost || e.price);
-        const burn = normalizeRating1to5(e.burn);
-        const aroma = normalizeRating1to5(e.aroma);
-        const draw = normalizeRating1to5(e.draw);
-        const safeLink = e.link && /^https?:\/\//i.test(e.link) ? e.link : "";
         return `
-        <div class="card entry">
-          ${e.photo ? `<img class="thumb" src="${e.photo}" alt="Cigar photo" />` : `<div class="thumb"></div>`}
+        <div class="card entry-card" onclick="location.hash='#cigar/${encodeURIComponent(e.id)}'">
+          ${photos.length
+            ? `<img class="thumb" src="${photos[0]}" alt="${esc(e.brand)}" />`
+            : `<div class="thumb">No Photo</div>`}
           <div>
             <div>
               <strong>${esc(e.brand)}</strong>${model ? ` — ${esc(model)}` : ""}
               ${taste ? `<span class="rating"> ★ ${esc(taste)}/5</span>` : ""}
             </div>
             <div class="meta">
-              ${[appearance, cost, dateSmoked].filter(Boolean).map(esc).join(" · ")}
+              ${[dateSmoked, cost, photos.length > 1 ? `${photos.length} photos` : ""].filter(Boolean).map(esc).join(" · ")}
             </div>
-            <div>
-              ${burn ? `<span class="tag">Burn: ${esc(burn)}/5</span>` : ""}
-              ${aroma ? `<span class="tag">Aroma: ${esc(aroma)}/5</span>` : ""}
-              ${draw ? `<span class="tag">Draw: ${esc(draw)}/5</span>` : ""}
-              ${e.bystanderRating ? `<span class="tag">Bystander: ${esc(e.bystanderRating)}</span>` : ""}
-              ${e.hangover ? `<span class="tag">Hangover: ${esc(e.hangover)}</span>` : ""}
-              ${safeLink ? `<span class="tag"><a href="${esc(safeLink)}" target="_blank" rel="noopener">Link ↗</a></span>` : ""}
-            </div>
-            ${e.notes ? `<div class="notes-para">${esc(e.notes)}</div>` : ""}
-            <div class="actions">
-              <button type="button" onclick="editItem('${e.id}')">Edit</button>
-              <button type="button" class="danger" onclick="removeItem('${e.id}')">Delete</button>
-            </div>
+            ${e.internetDigest ? `<div class="meta" style="color:var(--accent);">Digest saved</div>` : ""}
           </div>
         </div>
       `;
       }).join("") || `<div class="card">No matching cigars.</div>`;
     }
 
-    const form = document.getElementById("entryForm");
-    document.getElementById("toggleFormBtn").onclick = () => {
-      form.reset();
-      document.getElementById("editId").value = "";
-      document.getElementById("dateSmoked").value = new Date().toISOString().slice(0, 10);
-      form.classList.remove("hidden");
-    };
-    document.getElementById("cancelBtn").onclick = () => form.classList.add("hidden");
+    function renderDetail(e) {
+      const model = e.model || e.line || "";
+      const taste = getTaste(e);
+      const burn = normalizeRating1to5(e.burn);
+      const aroma = normalizeRating1to5(e.aroma);
+      const draw = normalizeRating1to5(e.draw);
+      const appearance = e.appearance || e.color || "";
+      const dateSmoked = e.dateSmoked || e.date || "";
+      const cost = formatCost(e.cost || e.price);
+      const safeLink = e.link && /^https?:\/\//i.test(e.link) ? e.link : "";
 
-    window.editItem = (id) => {
-      const e = entries.find((x) => x.id === id);
+      document.getElementById("detailHeader").innerHTML = `
+        <h2 style="margin-bottom:4px;">${esc(e.brand)}${model ? ` — ${esc(model)}` : ""}</h2>
+        <div class="meta" style="margin-bottom:12px;">
+          ${[dateSmoked, cost, appearance].filter(Boolean).map(esc).join(" · ") || "No metadata"}
+        </div>
+        <div class="score-grid">
+          <div class="score-box"><div class="label">Taste</div><div class="val">${taste ? `${taste}/5` : "—"}</div></div>
+          <div class="score-box"><div class="label">Burn</div><div class="val">${burn ? `${burn}/5` : "—"}</div></div>
+          <div class="score-box"><div class="label">Aroma</div><div class="val">${aroma ? `${aroma}/5` : "—"}</div></div>
+          <div class="score-box"><div class="label">Draw</div><div class="val">${draw ? `${draw}/5` : "—"}</div></div>
+        </div>
+        <div>
+          ${e.bystanderRating ? `<span class="tag">Bystander: ${esc(e.bystanderRating)}</span>` : ""}
+          ${e.hangover ? `<span class="tag">Hangover: ${esc(e.hangover)}</span>` : ""}
+          ${safeLink ? `<span class="tag"><a href="${esc(safeLink)}" target="_blank" rel="noopener">Product Link ↗</a></span>` : ""}
+        </div>
+      `;
+
+      renderGallery(e);
+
+      document.getElementById("detailNotes").innerHTML = e.notes
+        ? `<p class="para">${esc(e.notes)}</p>`
+        : `<p class="para" style="color:var(--muted);">No tasting notes yet. Tap Edit to add your thoughts.</p>`;
+
+      const digestText = document.getElementById("digestText");
+      const digestMeta = document.getElementById("digestMeta");
+      if (e.internetDigest) {
+        digestText.textContent = e.internetDigest;
+        digestText.style.color = "var(--text)";
+        digestMeta.textContent = e.digestUpdatedAt ? `Updated ${e.digestUpdatedAt}` : "";
+      } else {
+        digestText.textContent = "No web review digest saved yet. Use Search Web Reviews below to look up what smokers are saying, or tap Edit Digest to paste a 3–4 sentence summary.";
+        digestText.style.color = "var(--muted)";
+        digestMeta.textContent = "";
+      }
+
+      const query = encodeURIComponent(`"${e.brand} ${model}".trim() cigar review`);
+      document.getElementById("webSearchLink").href = `https://www.google.com/search?q=${query}`;
+      document.getElementById("digestEditor").classList.add("hidden");
+    }
+
+    function renderGallery(e) {
+      const photos = getPhotos(e);
+      if (activePhotoIdx >= photos.length) activePhotoIdx = Math.max(0, photos.length - 1);
+      const container = document.getElementById("galleryContainer");
+
+      const hero = photos.length
+        ? `<div class="hero-wrap">
+             <img class="hero-img" src="${photos[activePhotoIdx]}" alt="${esc(e.brand)} photo" onclick="openLightbox('${photos[activePhotoIdx]}')" />
+           </div>`
+        : `<div class="meta" style="margin-bottom:8px;">No photos attached yet.</div>`;
+
+      const strip = photos.map((src, i) => `
+        <div class="gallery-item">
+          <img src="${src}" class="${i === activePhotoIdx ? "active" : ""}" onclick="selectPhoto(${i})" alt="Thumbnail ${i + 1}" />
+          <button type="button" class="gallery-del" title="Remove photo" onclick="removePhoto(${i})">×</button>
+        </div>
+      `).join("");
+
+      container.innerHTML = `${hero}
+        <div class="gallery-strip">
+          ${strip}
+          <button type="button" class="add-photo-tile" onclick="document.getElementById('detailPhotoInput').click()">
+            <span style="font-size:1.2rem;">+</span><span>Photo</span>
+          </button>
+        </div>`;
+    }
+
+    window.selectPhoto = (i) => {
+      activePhotoIdx = i;
+      const e = entries.find((x) => x.id === currentId);
+      if (e) renderGallery(e);
+    };
+
+    window.openLightbox = (src) => {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.remove("hidden");
+    };
+
+    window.removePhoto = async (i) => {
+      const e = entries.find((x) => x.id === currentId);
       if (!e) return;
-      document.getElementById("editId").value = e.id;
-      document.getElementById("brand").value = e.brand || "";
-      document.getElementById("model").value = e.model || e.line || "";
-      document.getElementById("taste").value = getTaste(e);
-      document.getElementById("cost").value = e.cost || e.price || "";
-      document.getElementById("dateSmoked").value = e.dateSmoked || e.date || "";
-      document.getElementById("appearance").value = e.appearance || e.color || "";
-      document.getElementById("burn").value = normalizeRating1to5(e.burn);
-      document.getElementById("aroma").value = normalizeRating1to5(e.aroma);
-      document.getElementById("draw").value = normalizeRating1to5(e.draw);
-      document.getElementById("bystanderRating").value = e.bystanderRating || "";
-      document.getElementById("hangover").value = e.hangover || "";
-      document.getElementById("link").value = e.link || "";
-      document.getElementById("notes").value = e.notes || "";
-      form.classList.remove("hidden");
-    };
-
-    window.removeItem = async (id) => {
-      await deleteEntry(id);
+      const photos = [...getPhotos(e)];
+      photos.splice(i, 1);
+      e.photos = photos;
+      e.photo = photos[0] || "";
+      await putEntry(e);
       entries = await loadAll();
-      render();
+      renderGallery(e);
     };
 
-    form.onsubmit = async (ev) => {
+    document.getElementById("detailPhotoInput").onchange = async (ev) => {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      const e = entries.find((x) => x.id === currentId);
+      if (!e) return;
+      const photos = [...getPhotos(e)];
+      for (const f of files) {
+        photos.push(await compressImage(f));
+      }
+      e.photos = photos;
+      e.photo = photos[0] || "";
+      await putEntry(e);
+      entries = await loadAll();
+      activePhotoIdx = photos.length - 1;
+      renderGallery(e);
+      ev.target.value = "";
+    };
+
+    document.getElementById("editDigestBtn").onclick = () => {
+      const e = entries.find((x) => x.id === currentId);
+      if (!e) return;
+      document.getElementById("digestInput").value = e.internetDigest || "";
+      document.getElementById("digestEditor").classList.remove("hidden");
+    };
+    document.getElementById("cancelDigestBtn").onclick = () =>
+      document.getElementById("digestEditor").classList.add("hidden");
+    document.getElementById("saveDigestBtn").onclick = async () => {
+      const e = entries.find((x) => x.id === currentId);
+      if (!e) return;
+      e.internetDigest = document.getElementById("digestInput").value.trim();
+      e.digestUpdatedAt = e.internetDigest ? new Date().toLocaleDateString() : "";
+      await putEntry(e);
+      entries = await loadAll();
+      renderDetail(e);
+    };
+
+    function openForm(entry = null) {
+      const form = document.getElementById("entryForm");
+      form.reset();
+      if (entry) {
+        document.getElementById("formTitle").textContent = "Edit Cigar";
+        document.getElementById("editId").value = entry.id;
+        document.getElementById("brand").value = entry.brand || "";
+        document.getElementById("model").value = entry.model || entry.line || "";
+        document.getElementById("taste").value = getTaste(entry);
+        document.getElementById("cost").value = entry.cost || entry.price || "";
+        document.getElementById("dateSmoked").value = entry.dateSmoked || entry.date || "";
+        document.getElementById("appearance").value = entry.appearance || entry.color || "";
+        document.getElementById("burn").value = normalizeRating1to5(entry.burn);
+        document.getElementById("aroma").value = normalizeRating1to5(entry.aroma);
+        document.getElementById("draw").value = normalizeRating1to5(entry.draw);
+        document.getElementById("bystanderRating").value = entry.bystanderRating || "";
+        document.getElementById("hangover").value = entry.hangover || "";
+        document.getElementById("link").value = entry.link || "";
+        document.getElementById("notes").value = entry.notes || "";
+      } else {
+        document.getElementById("formTitle").textContent = "Log Cigar";
+        document.getElementById("editId").value = "";
+        document.getElementById("dateSmoked").value = new Date().toISOString().slice(0, 10);
+      }
+      showView("formView");
+    }
+
+    document.getElementById("newBtn").onclick = () => openForm(null);
+    document.getElementById("backBtn").onclick = () => { location.hash = ""; };
+    document.getElementById("editCurrentBtn").onclick = () => {
+      const e = entries.find((x) => x.id === currentId);
+      if (e) openForm(e);
+    };
+    document.getElementById("deleteCurrentBtn").onclick = async () => {
+      if (!currentId || !confirm("Delete this cigar from your journal?")) return;
+      await deleteEntry(currentId);
+      entries = await loadAll();
+      location.hash = "";
+    };
+    document.getElementById("cancelFormBtn").onclick = handleRoute;
+    document.getElementById("cancelFormBtnBottom").onclick = handleRoute;
+
+    document.getElementById("entryForm").onsubmit = async (ev) => {
       ev.preventDefault();
       const existingId = document.getElementById("editId").value;
       const existing = entries.find((x) => x.id === existingId);
-      const photoFile = document.getElementById("photo").files[0];
-      const photo = photoFile ? await compressImage(photoFile) : (existing ? existing.photo : "");
+      const files = Array.from(document.getElementById("formPhotos").files || []);
+      const photos = existing ? [...getPhotos(existing)] : [];
+      for (const f of files) photos.push(await compressImage(f));
 
+      const id = existingId || crypto.randomUUID();
       const record = {
-        id: existingId || crypto.randomUUID(),
+        ...(existing || {}),
+        id,
         brand: document.getElementById("brand").value.trim(),
         model: document.getElementById("model").value.trim(),
         taste: normalizeRating1to5(document.getElementById("taste").value),
@@ -382,15 +664,16 @@
         hangover: document.getElementById("hangover").value.trim(),
         link: document.getElementById("link").value.trim(),
         notes: document.getElementById("notes").value.trim(),
-        photo
+        photos,
+        photo: photos[0] || ""
       };
       await putEntry(record);
       entries = await loadAll();
-      form.classList.add("hidden");
-      render();
+      location.hash = `#cigar/${encodeURIComponent(id)}`;
+      handleRoute();
     };
 
-    document.getElementById("search").oninput = render;
+    document.getElementById("search").oninput = renderList;
 
     function download(filename, content, type) {
       const a = document.createElement("a");
@@ -400,24 +683,15 @@
     }
 
     document.getElementById("exportJsonBtn").onclick = () =>
-      download("cigar-journal.json", JSON.stringify(entries, null, 2), "application/json");
+      download("cigar-journal-backup.json", JSON.stringify(entries, null, 2), "application/json");
 
     document.getElementById("exportCsvBtn").onclick = () => {
       const cols = [
-        ["Brand", "brand"],
-        ["Model", "model"],
-        ["Taste", "taste"],
-        ["Cost", "cost"],
-        ["Date Smoked", "dateSmoked"],
-        ["Appearance", "appearance"],
-        ["Burn", "burn"],
-        ["Aroma", "aroma"],
-        ["Draw", "draw"],
-        ["Bystander Rating", "bystanderRating"],
-        ["Hangover", "hangover"],
-        ["Link", "link"],
-        ["Notes", "notes"],
-        ["id", "id"]
+        ["Brand", "brand"], ["Model", "model"], ["Taste", "taste"],
+        ["Cost", "cost"], ["Date Smoked", "dateSmoked"], ["Appearance", "appearance"],
+        ["Burn", "burn"], ["Aroma", "aroma"], ["Draw", "draw"],
+        ["Bystander Rating", "bystanderRating"], ["Hangover", "hangover"],
+        ["Link", "link"], ["Notes", "notes"], ["Internet Digest", "internetDigest"], ["id", "id"]
       ];
       const header = cols.map(([label]) => `"${label}"`).join(",");
       const rows = entries.map((e) =>
@@ -455,7 +729,6 @@
     async function importCsvText(csvText) {
       const rows = parseCsv(csvText.trim());
       if (rows.length < 2) return 0;
-
       const headers = rows[0].map((h) => h.trim().toLowerCase());
       const idx = (name) => headers.indexOf(name);
 
@@ -469,12 +742,14 @@
           }
           return "";
         };
-
         const brand = get("brand");
         if (!brand) continue;
 
+        const id = get("id") || crypto.randomUUID();
+        const existing = entries.find((x) => x.id === id);
         const record = {
-          id: get("id") || crypto.randomUUID(),
+          ...(existing || {}),
+          id,
           brand,
           model: get("model", "line"),
           taste: normalizeRating1to5(get("taste", "smoke rating", "rating")),
@@ -488,13 +763,13 @@
           hangover: get("hangover"),
           link: get("link", "url"),
           notes: get("notes"),
-          photo: ""
+          internetDigest: get("internet digest") || (existing ? existing.internetDigest : "")
         };
         await putEntry(record);
         count++;
       }
       entries = await loadAll();
-      render();
+      renderList();
       return count;
     }
 
@@ -516,7 +791,7 @@
         const count = await importCsvText(await res.text());
         alert(`Synced ${count} cigar${count === 1 ? "" : "s"} from Google Sheets.`);
       } catch (err) {
-        alert("Could not fetch sheet. Make sure sharing is set to 'Anyone with the link can view' or publish the sheet as CSV.");
+        alert(`Sync failed: ${err.message}.`);
       } finally {
         btn.disabled = false;
         btn.textContent = "Sync from Google Sheet";
@@ -535,7 +810,7 @@
         }
       }
       entries = await loadAll();
-      render();
+      renderList();
     };
 
     if ("serviceWorker" in navigator) {
@@ -544,7 +819,7 @@
 
     (async () => {
       entries = await loadAll();
-      render();
+      handleRoute();
     })();
   </script>
 </body>
