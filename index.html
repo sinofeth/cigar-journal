@@ -176,7 +176,15 @@
     <div class="sub" id="stats">0 logged</div>
 
     <div class="row">
-      <input id="search" type="search" placeholder="Search brand, model, appearance, notes, digest..." style="flex:1; min-width:200px;" />
+      <input id="search" type="search" placeholder="Search brand, model, appearance, notes, digest..." style="flex:1; min-width:180px;" />
+      <select id="sortBy" aria-label="Sort cigars" style="width:auto;">
+        <option value="date-desc">Date: Newest</option>
+        <option value="date-asc">Date: Oldest</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="rating-desc">Rating: High → Low</option>
+        <option value="rating-asc">Rating: Low → High</option>
+      </select>
       <button id="newBtn" class="primary">+ Log Cigar</button>
     </div>
 
@@ -368,11 +376,16 @@
       return String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
+    function parsePrice(val) {
+      if (val == null || val === "") return null;
+      const num = parseFloat(String(val).replace(/[$,\s]/g, ""));
+      return Number.isNaN(num) ? null : num;
+    }
+
     function formatCost(val) {
       if (!val) return "";
-      const cleaned = String(val).replace(/[$,\s]/g, "");
-      const num = Number(cleaned);
-      return Number.isNaN(num) ? esc(val) : `$${num.toFixed(2)}`;
+      const num = parsePrice(val);
+      return num === null ? esc(val) : `$${num.toFixed(2)}`;
     }
 
     function normalizeRating1to5(val) {
@@ -388,6 +401,39 @@
       if (Array.isArray(e.photos) && e.photos.length) return e.photos;
       if (e.photo) return [e.photo];
       return [];
+    }
+
+    function sortEntries(list) {
+      const mode = document.getElementById("sortBy").value;
+      return [...list].sort((a, b) => {
+        if (mode === "date-desc" || mode === "date-asc") {
+          const da = a.dateSmoked || a.date || "";
+          const db = b.dateSmoked || b.date || "";
+          if (!da && !db) return 0;
+          if (!da) return 1;
+          if (!db) return -1;
+          return mode === "date-desc" ? db.localeCompare(da) : da.localeCompare(db);
+        }
+        if (mode === "price-asc" || mode === "price-desc") {
+          const pa = parsePrice(a.cost ?? a.price);
+          const pb = parsePrice(b.cost ?? b.price);
+          if (pa === null && pb === null) return 0;
+          if (pa === null) return 1;
+          if (pb === null) return -1;
+          return mode === "price-asc" ? pa - pb : pb - pa;
+        }
+        if (mode === "rating-asc" || mode === "rating-desc") {
+          const ra = parseInt(getTaste(a), 10);
+          const rb = parseInt(getTaste(b), 10);
+          const hasA = !Number.isNaN(ra);
+          const hasB = !Number.isNaN(rb);
+          if (!hasA && !hasB) return 0;
+          if (!hasA) return 1;
+          if (!hasB) return -1;
+          return mode === "rating-desc" ? rb - ra : ra - rb;
+        }
+        return 0;
+      });
     }
 
     function showView(viewId) {
@@ -428,6 +474,8 @@
         ].join(" ").toLowerCase().includes(q);
       });
 
+      const sorted = sortEntries(filtered);
+
       const rated = entries
         .map((e) => parseInt(getTaste(e), 10))
         .filter((n) => !Number.isNaN(n) && n >= 1 && n <= 5);
@@ -435,7 +483,7 @@
       document.getElementById("stats").textContent = `${entries.length} logged · Avg taste: ${avg}${rated.length ? "/5" : ""}`;
 
       const list = document.getElementById("list");
-      list.innerHTML = filtered.map((e) => {
+      list.innerHTML = sorted.map((e) => {
         const photos = getPhotos(e);
         const model = e.model || e.line || "";
         const taste = getTaste(e);
@@ -701,6 +749,7 @@
     };
 
     document.getElementById("search").oninput = renderList;
+    document.getElementById("sortBy").onchange = renderList;
 
     function download(filename, content, type) {
       const a = document.createElement("a");
