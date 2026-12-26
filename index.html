@@ -176,7 +176,7 @@
     <div class="sub" id="stats">0 logged</div>
 
     <div class="row">
-      <input id="search" type="search" placeholder="Search brand, model, appearance, notes, digest..." style="flex:1; min-width:180px;" />
+      <input id="search" type="search" placeholder="Search brand, model, origin, appearance, notes, digest..." style="flex:1; min-width:180px;" />
       <select id="sortBy" aria-label="Sort cigars" style="width:auto;">
         <option value="date-desc">Date: Newest</option>
         <option value="date-asc">Date: Oldest</option>
@@ -261,6 +261,7 @@
         <label>Cost ($)<input id="cost" placeholder="e.g., 7.50" /></label>
         <label>Date Smoked<input id="dateSmoked" type="date" /></label>
         <label>Appearance<input id="appearance" placeholder="e.g., Oily Maduro, seamless cap" /></label>
+        <label>Country Origin<input id="countryOrigin" placeholder="e.g., Nicaragua, Dominican Republic" /></label>
         <label>Bystander Rating<input id="bystanderRating" placeholder="e.g., 4/5 or Mild" /></label>
         <label>Hangover<input id="hangover" placeholder="e.g., None, Slight" /></label>
         <label>Link<input id="link" type="url" placeholder="https://..." /></label>
@@ -468,7 +469,7 @@
       const filtered = entries.filter((e) => {
         if (!q) return true;
         return [
-          e.brand, e.model, e.appearance, e.color, getTaste(e),
+          e.brand, e.model, e.appearance, e.color, e.countryOrigin, getTaste(e),
           e.burn, e.aroma, e.draw, e.bystanderRating, e.hangover,
           e.notes, e.internetDigest
         ].join(" ").toLowerCase().includes(q);
@@ -500,7 +501,7 @@
               ${taste ? `<span class="rating"> ★ ${esc(taste)}/5</span>` : ""}
             </div>
             <div class="meta">
-              ${[dateSmoked, cost, photos.length > 1 ? `${photos.length} photos` : ""].filter(Boolean).map(esc).join(" · ")}
+              ${[dateSmoked, cost, e.countryOrigin, photos.length > 1 ? `${photos.length} photos` : ""].filter(Boolean).map(esc).join(" · ")}
             </div>
             ${e.internetDigest ? `<div class="meta" style="color:var(--accent);">Digest saved</div>` : ""}
           </div>
@@ -532,6 +533,7 @@
           <div class="score-box"><div class="label">Draw</div><div class="val">${draw ? `${draw}/5` : "—"}</div></div>
         </div>
         <div>
+          ${e.countryOrigin ? `<span class="tag">Origin: ${esc(e.countryOrigin)}</span>` : ""}
           ${e.bystanderRating ? `<span class="tag">Bystander: ${esc(e.bystanderRating)}</span>` : ""}
           ${e.hangover ? `<span class="tag">Hangover: ${esc(e.hangover)}</span>` : ""}
           ${safeLink ? `<span class="tag"><a href="${esc(safeLink)}" target="_blank" rel="noopener">Product Link ↗</a></span>` : ""}
@@ -684,6 +686,7 @@
         document.getElementById("cost").value = entry.cost || entry.price || "";
         document.getElementById("dateSmoked").value = entry.dateSmoked || entry.date || "";
         document.getElementById("appearance").value = entry.appearance || entry.color || "";
+        document.getElementById("countryOrigin").value = entry.countryOrigin || "";
         document.getElementById("burn").value = normalizeRating1to5(entry.burn);
         document.getElementById("aroma").value = normalizeRating1to5(entry.aroma);
         document.getElementById("draw").value = normalizeRating1to5(entry.draw);
@@ -732,6 +735,7 @@
         cost: document.getElementById("cost").value.trim(),
         dateSmoked: document.getElementById("dateSmoked").value.trim(),
         appearance: document.getElementById("appearance").value.trim(),
+        countryOrigin: document.getElementById("countryOrigin").value.trim(),
         burn: normalizeRating1to5(document.getElementById("burn").value),
         aroma: normalizeRating1to5(document.getElementById("aroma").value),
         draw: normalizeRating1to5(document.getElementById("draw").value),
@@ -765,6 +769,7 @@
       const cols = [
         ["Brand", "brand"], ["Model", "model"], ["Taste", "taste"],
         ["Cost", "cost"], ["Date Smoked", "dateSmoked"], ["Appearance", "appearance"],
+        ["Country Origin", "countryOrigin"],
         ["Burn", "burn"], ["Aroma", "aroma"], ["Draw", "draw"],
         ["Bystander Rating", "bystanderRating"], ["Hangover", "hangover"],
         ["Link", "link"], ["Notes", "notes"], ["Internet Digest", "internetDigest"], ["id", "id"]
@@ -832,6 +837,7 @@
           cost: get("cost", "price"),
           dateSmoked: get("date smoked", "date"),
           appearance: get("appearance", "color", "wrapper"),
+          countryOrigin: get("country origin", "country of origin", "origin", "country"),
           burn: normalizeRating1to5(get("burn")),
           aroma: normalizeRating1to5(get("aroma")),
           draw: normalizeRating1to5(get("draw")),
@@ -888,6 +894,7 @@
             cost: get("cost", "price"),
             dateSmoked: get("date smoked", "date"),
             appearance: get("appearance", "color", "wrapper"),
+            countryOrigin: get("country origin", "country of origin", "origin", "country"),
             burn: normalizeRating1to5(get("burn")),
             aroma: normalizeRating1to5(get("aroma")),
             draw: normalizeRating1to5(get("draw")),
