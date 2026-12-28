@@ -176,7 +176,7 @@
     <div class="sub" id="stats">0 logged</div>
 
     <div class="row">
-      <input id="search" type="search" placeholder="Search brand, model, origin, appearance, notes, digest..." style="flex:1; min-width:180px;" />
+      <input id="search" type="search" placeholder="Search brand, model, size, wrapper, origin, notes..." style="flex:1; min-width:180px;" />
       <select id="sortBy" aria-label="Sort cigars" style="width:auto;">
         <option value="date-desc">Date: Newest</option>
         <option value="date-asc">Date: Oldest</option>
@@ -258,9 +258,11 @@
       <div class="grid2">
         <label>Brand*<input id="brand" required /></label>
         <label>Model<input id="model" /></label>
+        <label>Size<input id="size" placeholder="e.g., Toro, Robusto, 6x50" /></label>
+        <label>Wrapper<input id="wrapper" placeholder="e.g., Maduro, Habano, Connecticut" /></label>
         <label>Cost ($)<input id="cost" placeholder="e.g., 7.50" /></label>
         <label>Date Smoked<input id="dateSmoked" type="date" /></label>
-        <label>Appearance<input id="appearance" placeholder="e.g., Oily Maduro, seamless cap" /></label>
+        <label>Appearance<input id="appearance" placeholder="e.g., Oily, seamless cap" /></label>
         <label>Country Origin<input id="countryOrigin" placeholder="e.g., Nicaragua, Dominican Republic" /></label>
         <label>Bystander Rating<input id="bystanderRating" placeholder="e.g., 4/5 or Mild" /></label>
         <label>Hangover<input id="hangover" placeholder="e.g., None, Slight" /></label>
@@ -469,9 +471,9 @@
       const filtered = entries.filter((e) => {
         if (!q) return true;
         return [
-          e.brand, e.model, e.appearance, e.color, e.countryOrigin, getTaste(e),
-          e.burn, e.aroma, e.draw, e.bystanderRating, e.hangover,
-          e.notes, e.internetDigest
+          e.brand, e.model, e.size, e.wrapper, e.appearance, e.color,
+          e.countryOrigin, getTaste(e), e.burn, e.aroma, e.draw,
+          e.bystanderRating, e.hangover, e.notes, e.internetDigest
         ].join(" ").toLowerCase().includes(q);
       });
 
@@ -501,7 +503,7 @@
               ${taste ? `<span class="rating"> ★ ${esc(taste)}/5</span>` : ""}
             </div>
             <div class="meta">
-              ${[dateSmoked, cost, e.countryOrigin, photos.length > 1 ? `${photos.length} photos` : ""].filter(Boolean).map(esc).join(" · ")}
+              ${[dateSmoked, cost, e.size, e.wrapper, e.countryOrigin, photos.length > 1 ? `${photos.length} photos` : ""].filter(Boolean).map(esc).join(" · ")}
             </div>
             ${e.internetDigest ? `<div class="meta" style="color:var(--accent);">Digest saved</div>` : ""}
           </div>
@@ -533,6 +535,8 @@
           <div class="score-box"><div class="label">Draw</div><div class="val">${draw ? `${draw}/5` : "—"}</div></div>
         </div>
         <div>
+          ${e.size ? `<span class="tag">Size: ${esc(e.size)}</span>` : ""}
+          ${e.wrapper ? `<span class="tag">Wrapper: ${esc(e.wrapper)}</span>` : ""}
           ${e.countryOrigin ? `<span class="tag">Origin: ${esc(e.countryOrigin)}</span>` : ""}
           ${e.bystanderRating ? `<span class="tag">Bystander: ${esc(e.bystanderRating)}</span>` : ""}
           ${e.hangover ? `<span class="tag">Hangover: ${esc(e.hangover)}</span>` : ""}
@@ -682,6 +686,8 @@
         document.getElementById("editId").value = entry.id;
         document.getElementById("brand").value = entry.brand || "";
         document.getElementById("model").value = entry.model || entry.line || "";
+        document.getElementById("size").value = entry.size || "";
+        document.getElementById("wrapper").value = entry.wrapper || "";
         document.getElementById("taste").value = getTaste(entry);
         document.getElementById("cost").value = entry.cost || entry.price || "";
         document.getElementById("dateSmoked").value = entry.dateSmoked || entry.date || "";
@@ -731,6 +737,8 @@
         id,
         brand: document.getElementById("brand").value.trim(),
         model: document.getElementById("model").value.trim(),
+        size: document.getElementById("size").value.trim(),
+        wrapper: document.getElementById("wrapper").value.trim(),
         taste: normalizeRating1to5(document.getElementById("taste").value),
         cost: document.getElementById("cost").value.trim(),
         dateSmoked: document.getElementById("dateSmoked").value.trim(),
@@ -767,9 +775,9 @@
 
     document.getElementById("exportCsvBtn").onclick = () => {
       const cols = [
-        ["Brand", "brand"], ["Model", "model"], ["Taste", "taste"],
-        ["Cost", "cost"], ["Date Smoked", "dateSmoked"], ["Appearance", "appearance"],
-        ["Country Origin", "countryOrigin"],
+        ["Brand", "brand"], ["Model", "model"], ["Size", "size"], ["Wrapper", "wrapper"],
+        ["Taste", "taste"], ["Cost", "cost"], ["Date Smoked", "dateSmoked"],
+        ["Appearance", "appearance"], ["Country Origin", "countryOrigin"],
         ["Burn", "burn"], ["Aroma", "aroma"], ["Draw", "draw"],
         ["Bystander Rating", "bystanderRating"], ["Hangover", "hangover"],
         ["Link", "link"], ["Notes", "notes"], ["Internet Digest", "internetDigest"], ["id", "id"]
@@ -833,10 +841,12 @@
           id,
           brand,
           model: get("model", "line"),
+          size: get("size", "vitola"),
+          wrapper: get("wrapper", "wrapper leaf"),
           taste: normalizeRating1to5(get("taste", "smoke rating", "rating")),
           cost: get("cost", "price"),
           dateSmoked: get("date smoked", "date"),
-          appearance: get("appearance", "color", "wrapper"),
+          appearance: get("appearance", "color"),
           countryOrigin: get("country origin", "country of origin", "origin", "country"),
           burn: normalizeRating1to5(get("burn")),
           aroma: normalizeRating1to5(get("aroma")),
@@ -890,10 +900,12 @@
             id,
             brand,
             model: get("model", "line"),
+            size: get("size", "vitola"),
+            wrapper: get("wrapper", "wrapper leaf"),
             taste: normalizeRating1to5(get("taste", "smoke rating", "rating")),
             cost: get("cost", "price"),
             dateSmoked: get("date smoked", "date"),
-            appearance: get("appearance", "color", "wrapper"),
+            appearance: get("appearance", "color"),
             countryOrigin: get("country origin", "country of origin", "origin", "country"),
             burn: normalizeRating1to5(get("burn")),
             aroma: normalizeRating1to5(get("aroma")),
