@@ -470,7 +470,13 @@
     }
 
     function getTaste(e) {
-      return normalizeRating1to5(e.taste || e.smokeRating || e.rating || "");
+      const direct = normalizeRating1to5(e.taste || e.smokeRating || e.rating || "");
+      if (direct) return direct;
+      const subs = [e.burn, e.aroma, e.draw]
+        .map((v) => parseFloat(v))
+        .filter((n) => !Number.isNaN(n) && n >= 1 && n <= 5);
+      if (!subs.length) return "";
+      return String(Number((subs.reduce((a, b) => a + b, 0) / subs.length).toFixed(2)));
     }
 
     function getPhotos(e) {
@@ -479,19 +485,18 @@
       return [];
     }
 
-function matchesRatingRange(tasteStr, filter) {
-  if (filter === "all") return true;
-  const hasRating = tasteStr !== "";
-  if (filter === "unrated") return !hasRating;
-  if (!hasRating) return false;
-  const n = parseFloat(tasteStr);
-  if (filter === "5/5") return n === 5;
-  if (filter === "4 - 5") return n >= 4 && n < 5;
-  if (filter === "3 - 4") return n >= 3 && n < 4;
-  if (filter === "2 - 3") return n >= 2 && n < 3;
-  if (filter === "1 - 2") return n >= 1 && n < 2;
-  return true;
-}
+    function matchesRatingRange(tasteStr, filter) {
+      if (filter === "all") return true;
+      const hasRating = tasteStr !== "";
+      if (filter === "unrated") return !hasRating;
+      if (!hasRating) return false;
+      const n = parseFloat(tasteStr);
+      if (filter === "5/5") return n === 5;
+      if (filter === "4 - 5") return n >= 4 && n < 5;
+      if (filter === "3 - 4") return n >= 3 && n < 4;
+      if (filter === "2 - 3") return n >= 2 && n < 3;
+      if (filter === "1 - 2") return n >= 1 && n < 2;
+      return true;
     }
 
     function mostCommon(items) {
