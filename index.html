@@ -27,7 +27,7 @@
       max-width: 860px;
       margin-inline: auto;
     }
-    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    h1 { margin: 0 0 12px; font-size: 1.5rem; }
     h2 { margin: 0 0 8px; font-size: 1.25rem; }
     h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); letter-spacing: 0.02em; }
     .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
@@ -58,6 +58,44 @@
       padding: 14px;
       margin-bottom: 12px;
     }
+
+    /* Stats Summary Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-tile {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+    .stat-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .entry-card {
       display: grid;
       grid-template-columns: 76px 1fr;
@@ -173,7 +211,7 @@
   <!-- LIST VIEW -->
   <section id="listView">
     <h1>Cigar Journal</h1>
-    <div class="sub" id="stats">0 logged</div>
+    <div id="statsBar" class="stats-bar"></div>
 
     <div class="row">
       <input id="search" type="search" placeholder="Search brand, model, size, wrapper, origin, notes..." style="flex:1; min-width:180px;" />
@@ -406,6 +444,84 @@
       return [];
     }
 
+    function mostCommon(items) {
+      const counts = new Map();
+      const labels = new Map();
+      for (const raw of items) {
+        const clean = String(raw || "").trim();
+        if (!clean) continue;
+        const key = clean.toLowerCase();
+        counts.set(key, (counts.get(key) || 0) + 1);
+        if (!labels.has(key)) labels.set(key, clean);
+      }
+      let bestKey = "", bestCount = 0;
+      for (const [k, c] of counts.entries()) {
+        if (c > bestCount) { bestKey = k; bestCount = c; }
+      }
+      return bestKey ? { label: labels.get(bestKey), count: bestCount } : null;
+    }
+
+    function renderStatsBar() {
+      const rated = entries
+        .map((e) => parseInt(getTaste(e), 10))
+        .filter((n) => !Number.isNaN(n) && n >= 1 && n <= 5);
+      const avgTaste = rated.length ? `${(rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1)}/5` : "—";
+
+      const prices = entries
+        .map((e) => parsePrice(e.cost ?? e.price))
+        .filter((n) => n !== null);
+      const avgCost = prices.length ? `$${(prices.reduce((a, b) => a + b, 0) / prices.length).toFixed(2)}` : "—";
+
+      // Top-rated brand (by average taste score; tie-break by count)
+      const brandMap = new Map();
+      for (const e of entries) {
+        const b = String(e.brand || "").trim();
+        const t = parseInt(getTaste(e), 10);
+        if (!b || Number.isNaN(t)) continue;
+        const key = b.toLowerCase();
+        if (!brandMap.has(key)) brandMap.set(key, { name: b, sum: 0, count: 0 });
+        const rec = brandMap.get(key);
+        rec.sum += t;
+        rec.count += 1;
+      }
+      let topBrand = null;
+      for (const rec of brandMap.values()) {
+        const avg = rec.sum / rec.count;
+        if (!topBrand || avg > topBrand.avg || (avg === topBrand.avg && rec.count > topBrand.count)) {
+          topBrand = { name: rec.name, avg, count: rec.count };
+        }
+      }
+
+      const topWrapper = mostCommon(entries.map((e) => e.wrapper));
+      const topOrigin = mostCommon(entries.map((e) => e.countryOrigin));
+
+      const bar = document.getElementById("statsBar");
+      bar.innerHTML = `
+        <div class="stat-tile">
+          <div class="stat-label">Logged</div>
+          <div class="stat-val">${entries.length}</div>
+          <div class="stat-sub">Avg taste: ${avgTaste}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Avg Cost</div>
+          <div class="stat-val">${avgCost}</div>
+          <div class="stat-sub">${prices.length ? `from ${prices.length} priced` : "no prices yet"}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Top Brand</div>
+          <div class="stat-val" title="${topBrand ? esc(topBrand.name) : ""}">${topBrand ? esc(topBrand.name) : "—"}</div>
+          <div class="stat-sub">${topBrand ? `★ ${topBrand.avg.toFixed(1)}/5 (${topBrand.count})` : "rate cigars to rank"}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">${topWrapper ? "Top Wrapper" : "Top Origin"}</div>
+          <div class="stat-val" title="${topWrapper ? esc(topWrapper.label) : (topOrigin ? esc(topOrigin.label) : "")}">${topWrapper ? esc(topWrapper.label) : (topOrigin ? esc(topOrigin.label) : "—")}</div>
+          <div class="stat-sub">${topWrapper
+            ? `${topWrapper.count}×${topOrigin ? ` · Origin: ${esc(topOrigin.label)}` : ""}`
+            : (topOrigin ? `${topOrigin.count} logged` : "add wrapper or origin")}</div>
+        </div>
+      `;
+    }
+
     function sortEntries(list) {
       const mode = document.getElementById("sortBy").value;
       return [...list].sort((a, b) => {
@@ -467,6 +583,8 @@
     window.addEventListener("hashchange", handleRoute);
 
     function renderList() {
+      renderStatsBar();
+
       const q = document.getElementById("search").value.trim().toLowerCase();
       const filtered = entries.filter((e) => {
         if (!q) return true;
@@ -478,12 +596,6 @@
       });
 
       const sorted = sortEntries(filtered);
-
-      const rated = entries
-        .map((e) => parseInt(getTaste(e), 10))
-        .filter((n) => !Number.isNaN(n) && n >= 1 && n <= 5);
-      const avg = rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) : "—";
-      document.getElementById("stats").textContent = `${entries.length} logged · Avg taste: ${avg}${rated.length ? "/5" : ""}`;
 
       const list = document.getElementById("list");
       list.innerHTML = sorted.map((e) => {
