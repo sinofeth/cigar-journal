@@ -236,11 +236,11 @@
       <span class="stats-header-label">Stats Summary</span>
       <select id="statsRatingFilter" aria-label="Filter stats and list by rating range">
         <option value="all">All Ratings</option>
-        <option value="5">★ 5 / 5</option>
-        <option value="4plus">★ 4+ / 5</option>
-        <option value="3plus">★ 3+ / 5</option>
-        <option value="2plus">★ 2+ / 5</option>
-        <option value="under3">Under 3 / 5</option>
+        <option value="5/5">5/5</option>
+        <option value="4 - 5">4 - 5</option>
+        <option value="3 - 4">3 - 4</option>
+        <option value="2 - 3">2 - 3</option>
+        <option value="1 - 2">1 - 2</option>
         <option value="unrated">Unrated</option>
       </select>
     </div>
@@ -485,11 +485,11 @@
       if (filter === "unrated") return !hasRating;
       if (!hasRating) return false;
       const n = parseFloat(tasteStr);
-      if (filter === "5") return n >= 5;
-      if (filter === "4plus") return n >= 4;
-      if (filter === "3plus") return n >= 3;
-      if (filter === "2plus") return n >= 2;
-      if (filter === "under3") return n < 3;
+      if (filter === "5/5") return n === 5;
+      if (filter === "4 - 5") return n >= 4 && n < 5;
+      if (filter === "3 - 4") return n > 3 && n < 4;
+      if (filter === "2 - 3") return n > 2 && n < 3;
+      if (filter === "1 - 2") return n > 1 && n < 2;
       return true;
     }
 
@@ -525,7 +525,7 @@
       const avgCost = prices.length ? `$${(prices.reduce((a, b) => a + b, 0) / prices.length).toFixed(2)}` : "—";
 
       let topBrand = null;
-      if (ratingFilter === "all" || ratingFilter === "4plus" || ratingFilter === "3plus" || ratingFilter === "2plus") {
+      if (ratingFilter === "all") {
         const brandMap = new Map();
         for (const e of subset) {
           const b = String(e.brand || "").trim();
@@ -550,7 +550,7 @@
             name: freq.label,
             sub: ratingFilter === "unrated"
               ? `${freq.count}× unrated`
-              : `${freq.count}× logged`
+              : `${freq.count}× in ${ratingFilter}`
           };
         }
       }
@@ -560,11 +560,11 @@
 
       const rangeLabels = {
         all: `Avg taste: ${avgTaste}`,
-        "5": `at 5/5`,
-        "4plus": `Avg: ${avgTaste}`,
-        "3plus": `Avg: ${avgTaste}`,
-        "2plus": `Avg: ${avgTaste}`,
-        "under3": `Avg: ${avgTaste}`,
+        "5/5": "at 5/5",
+        "4 - 5": `Avg: ${avgTaste}`,
+        "3 - 4": `Avg: ${avgTaste}`,
+        "2 - 3": `Avg: ${avgTaste}`,
+        "1 - 2": `Avg: ${avgTaste}`,
         unrated: `of ${entries.length} total`
       };
 
@@ -581,7 +581,7 @@
           <div class="stat-sub">${prices.length ? `from ${prices.length} priced` : "no prices yet"}</div>
         </div>
         <div class="stat-tile">
-          <div class="stat-label">${ratingFilter === "5" || ratingFilter === "unrated" ? "Common Brand" : "Top Brand"}</div>
+          <div class="stat-label">${ratingFilter === "all" ? "Top Brand" : "Common Brand"}</div>
           <div class="stat-val" title="${topBrand ? esc(topBrand.name) : ""}">${topBrand ? esc(topBrand.name) : "—"}</div>
           <div class="stat-sub">${topBrand ? topBrand.sub : "no matches"}</div>
         </div>
