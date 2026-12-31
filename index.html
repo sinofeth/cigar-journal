@@ -234,7 +234,7 @@
 
     <div class="stats-header">
       <span class="stats-header-label">Stats Summary</span>
-      <select id="statsRatingFilter" aria-label="Filter stats by rating">
+      <select id="statsRatingFilter" aria-label="Filter stats and list by rating">
         <option value="all">All Ratings</option>
         <option value="5">★ 5/5 Only</option>
         <option value="4">★ 4/5 Only</option>
@@ -644,12 +644,17 @@
     function renderList() {
       renderStatsBar();
 
+      const ratingFilter = document.getElementById("statsRatingFilter").value;
       const q = document.getElementById("search").value.trim().toLowerCase();
       const filtered = entries.filter((e) => {
+        const t = getTaste(e);
+        if (ratingFilter === "unrated" && t) return false;
+        if (ratingFilter !== "all" && ratingFilter !== "unrated" && t !== ratingFilter) return false;
+
         if (!q) return true;
         return [
           e.brand, e.model, e.size, e.wrapper, e.appearance, e.color,
-          e.countryOrigin, getTaste(e), e.burn, e.aroma, e.draw,
+          e.countryOrigin, t, e.burn, e.aroma, e.draw,
           e.bystanderRating, e.hangover, e.notes, e.internetDigest
         ].join(" ").toLowerCase().includes(q);
       });
@@ -931,7 +936,7 @@
       handleRoute();
     };
 
-    document.getElementById("statsRatingFilter").onchange = renderStatsBar;
+    document.getElementById("statsRatingFilter").onchange = renderList;
     document.getElementById("search").oninput = renderList;
     document.getElementById("sortBy").onchange = renderList;
 
